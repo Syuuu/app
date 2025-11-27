@@ -53,6 +53,7 @@ export default function QuizPage() {
       options: options.sort(() => Math.random() - 0.5),
       answered: null,
       isCorrect: null,
+      needsManualNext: false,
     });
   };
 
@@ -66,17 +67,18 @@ export default function QuizPage() {
       ...prev,
       answered: option.id,
       isCorrect,
+      needsManualNext: !isCorrect,
     }));
 
     setQuizStats((prev) => {
       const newTotal = prev.total + 1;
       const newCorrect = prev.correct + (isCorrect ? 1 : 0);
+      const finished = newTotal >= QUIZ_LIMIT;
 
-      // 如果已经答满 10 题，就结束这一轮，不再出新题
-      if (newTotal >= QUIZ_LIMIT) {
+      if (finished) {
         setQuizFinished(true);
-      } else {
-        // 否则 800ms 后出下一题
+      } else if (isCorrect) {
+        // 答对时自动切到下一题
         setTimeout(() => {
           generateQuestion(quizMode);
         }, 800);
@@ -87,6 +89,11 @@ export default function QuizPage() {
         correct: newCorrect,
       };
     });
+  };
+
+  const goToNextQuestion = () => {
+    if (!quizMode || !quizState?.needsManualNext || quizFinished) return;
+    generateQuestion(quizMode);
   };
 
   const endQuiz = () => {
@@ -262,6 +269,11 @@ export default function QuizPage() {
             <div className="feedback-detail">
               {quizState.correct.jp} → {quizState.correct.cn}
             </div>
+            {quizState.needsManualNext && (
+              <button className="btn btn-next" onClick={goToNextQuestion}>
+                下一题
+              </button>
+            )}
           </div>
         )}
       </div>
