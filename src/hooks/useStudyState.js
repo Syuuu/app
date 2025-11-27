@@ -93,6 +93,14 @@ export default function useStudyState() {
     );
     if (candidates.length === 0) return null;
 
+    // 如果当前分类已经全部掌握，返回 null，交由上层显示提示
+    if (
+      category &&
+      candidates.every((w) => (state.progress[w.id]?.level ?? 0) >= 4)
+    ) {
+      return null;
+    }
+
     // 优先选未“掌握”的（level < 4）
     const notMastered = candidates.filter(
       (w) => (state.progress[w.id]?.level ?? 0) < 4

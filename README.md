@@ -1,16 +1,31 @@
-# React + Vite
+# 日语词汇学习与测试 SPA
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+一个使用 React + Vite 构建的日语词汇学习与测试单页应用，支持按熟练度自适应出题，并在浏览器本地存储你的学习进度。
 
-Currently, two official plugins are available:
+## 功能速览
+- **学习模式**：按名词/动词/形容词筛选词汇，翻转卡片查看释义，自动按熟练度推荐下一词，完成一轮后展示总结。
+- **测试模式**：提供随机、弱点、强化三种出题策略，每轮 10 题，实时反馈正确率，结束后可重开一轮。
+- **进度持久化**：所有熟练度与统计数据会写入浏览器 LocalStorage，刷新或重启浏览器后也能继续。
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+## 本地预览
+1. 安装依赖（首次运行需要）：
+   ```bash
+   npm install
+   ```
+2. 启动开发服务器并允许外部访问（默认端口 5173，可自定义）：
+   ```bash
+   npm run dev -- --host --port 5173
+   ```
+   启动后在终端中复制 `http://localhost:5173` 或给出的局域网地址到浏览器即可预览。
+3. 如果想查看打包后的效果，可先构建再运行 Vite 预览服务：
+   ```bash
+   npm run build
+   npm run preview -- --host --port 4173
+   ```
 
-## React Compiler
+## 其他
+- 代码入口：`src/main.jsx`
+- 主要页面：`src/pages/StudyPage.jsx`（学习）、`src/pages/QuizPage.jsx`（测试）
+- 词库数据：`src/data/words.js`
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+如需进一步的部署或体验指导，请告诉我！

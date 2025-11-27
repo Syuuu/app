@@ -31,6 +31,7 @@ export default function StudyPage() {
   );
 
   const allMastered = stats.masteredCount === stats.totalWords;
+  const remainingInFilter = getRemainingCount(filter);
 
   // 开始新的一轮（或切换分类）时：确定这一轮的 sessionLimit + 初始单词
   useEffect(() => {
@@ -38,17 +39,16 @@ export default function StudyPage() {
 
     const remaining = getRemainingCount(filter);
     const baseCount = filteredWords.length;
-    const limit = Math.min(
-      SESSION_LIMIT_BASE,
-      remaining || baseCount || SESSION_LIMIT_BASE
-    );
+    const limit = remaining === 0 && filter
+      ? 0
+      : Math.min(SESSION_LIMIT_BASE, remaining || baseCount || SESSION_LIMIT_BASE);
 
     setSessionLimit(limit);
     setSessionCount(0);
-    setSessionFinished(false);
+    setSessionFinished(limit === 0);
     setShowBack(false);
 
-    const next = getNextWord(filter);
+    const next = limit === 0 ? null : getNextWord(filter);
     setCurrentWord(next);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [filter, allMastered]); // ❗ 不把 getNextWord / getRemainingCount 放进去
@@ -62,6 +62,7 @@ export default function StudyPage() {
     const next = getNextWord(filter, prevWordId);
     setCurrentWord(next);
     setShowBack(false);
+    return next;
   };
 
   const handleChoice = (isCorrect) => {
@@ -77,8 +78,11 @@ export default function StudyPage() {
         // 本轮结束
         setSessionFinished(true);
       } else {
-        // 继续下一题
-        goNextWord(answeredId);
+        // 继续下一题，如果当前分类已经掌握则不再出题
+        const hasNext = goNextWord(answeredId);
+        if (!hasNext) {
+          setSessionFinished(true);
+        }
       }
 
       return nextCount;
@@ -88,17 +92,16 @@ export default function StudyPage() {
   const resetSession = () => {
     const remaining = getRemainingCount(filter);
     const baseCount = filteredWords.length;
-    const limit = Math.min(
-      SESSION_LIMIT_BASE,
-      remaining || baseCount || SESSION_LIMIT_BASE
-    );
+    const limit = remaining === 0 && filter
+      ? 0
+      : Math.min(SESSION_LIMIT_BASE, remaining || baseCount || SESSION_LIMIT_BASE);
 
     setSessionLimit(limit);
     setSessionCount(0);
-    setSessionFinished(false);
+    setSessionFinished(limit === 0);
     setShowBack(false);
 
-    const next = getNextWord(filter);
+    const next = limit === 0 ? null : getNextWord(filter);
     setCurrentWord(next);
   };
 
@@ -110,6 +113,26 @@ export default function StudyPage() {
           <h2>全部单词都掌握啦 🎉</h2>
           <p>辛苦了！这个词库已经完全征服了 👏</p>
           <p>总复习：{stats.totalReviewed} 次，正确率：{stats.accuracy}%</p>
+        </div>
+      </div>
+    );
+  }
+
+  // 1.5️⃣ 当前分类已掌握
+  if (filter && remainingInFilter === 0) {
+    return (
+      <div className="study-page">
+        <div className="study-header">
+          <h2>{filter} 都掌握了 🎉</h2>
+          <p>可以切换到“全部”继续巩固或选择其他分类。</p>
+        </div>
+        <div className="study-actions">
+          <button className="btn btn-familiar" onClick={() => setFilter(null)}>
+            查看全部
+          </button>
+          <button className="btn btn-unfamiliar" onClick={resetSession}>
+            重新开始本分类
+          </button>
         </div>
       </div>
     );
